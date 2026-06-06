@@ -1,0 +1,39 @@
+-- Q1. SOLUTION  
+-- Table: orders(order_id, customer_id, order_date, amount)  
+-- Find all orders placed after January 1, 2025 with an amount greater than 500.
+
+SELECT order_id
+FROM orders
+WHERE order_date > '2025-01-01' ::DATE AND amount > 500;
+
+-- Q2. SOLUTION  
+-- Table: employees(emp_id, name, department, salary)  
+-- Return employees from the IT department whose salary is between 3000 and 6000.
+SELECT name
+FROM employees
+WHERE department = 'IT' AND salary BETWEEN 3000 AND 6000;
+
+-- Q3. SOLUTION  
+-- Table: students(student_id, name, age, grade)  
+-- Select students whose grade is not equal to 'C' and age is less than 22.
+
+SELECT name
+FROM students
+WHERE age<22 AND grade <> 'C';
+
+-- Q4. SOLUTION  
+-- Table: products(product_id, product_name, price)  
+-- Find products whose name starts with 'S' and price is less than 100.
+
+SELECT product_name
+FROM products
+WHERE price < 100 AND product_name LIKE 'S%';
+
+-- Q5. SOLUTION  
+-- Table: customers(cust_id, cust_name, city)  
+-- Select customers who live in Bouaké or Abidjan, but exclude those whose names are NULL.
+
+SELECT cust_name
+FROM customers
+WHERE (city ='Bouaké' OR city = 'Abidjan') 
+    AND cust_name IS NOT NULL;

@@ -1,0 +1,54 @@
+-- 🎯 Exercise 11 (ROW_NUMBER)
+-- Assign a unique number to each employee ordered by salary (highest first). Include employee name, salary, and row number.
+SELECT name, salary, ROW_NUMBER() OVER (ORDER BY salary DESC) AS row_num
+FROM employees;
+-- Hint: Use ROW_NUMBER() OVER (ORDER BY salary DESC)
+
+-- 🎯 Exercise 12 (RANK vs DENSE_RANK)
+-- For employees in Engineering (dept_id=1), show:
+-- name
+-- salary
+-- RANK() by salary (highest first)
+-- DENSE_RANK() by salary (highest first)
+-- Observe the difference when salaries are tied (if we add duplicate salaries)
+SELECT name, salary, 
+RANK() OVER (ORDER BY salary DESC) AS dept_rank,
+DENSE_RANK() OVER (ORDER BY salary DESC) dept_dense_rank
+FROM employees
+WHERE dept_id =1;
+
+-- 🎯 Exercise 13 (PARTITION BY)
+-- Rank employees by salary WITHIN each department. Show:
+-- name
+-- dept_name
+-- salary
+-- rank_in_dept (highest salary = rank 1)
+-- Hint: RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC)
+SELECT e.name, d.dept_name, e.salary, 
+RANK() OVER (PARTITION BY e.dept_id ORDER BY e.salary DESC) AS rank_in_dept
+FROM employees e
+JOIN departments d ON e.dept_id = d.dept_id;
+
+-- 🎯 Exercise 14 (LEAD and LAG)
+-- For all employees ordered by hire_date (oldest first), show:
+-- name
+-- hire_date
+-- salary
+-- previous_employee_name (the person hired just before)
+-- next_employee_name (the person hired just after)
+-- Hint: Use LAG(name, 1) OVER (ORDER BY hire_date) and LEAD(name, 1) OVER (ORDER BY hire_date)
+SELECT name, hire_date, salary, LAG(name, 1) OVER (ORDER BY hire_date) AS previous_employee_name,
+LEAD(name,1) OVER (ORDER BY hire_date) AS next_employee_name
+FROM employees;
+
+-- 🎯 Exercise 15 (Running Total with SUM OVER)
+-- Show each project with:
+-- project_name
+-- hours_worked (per employee assignment)
+-- running_total_hours (cumulative sum ordered by hours_worked descending)
+-- Hint: Use SUM(hours_worked) OVER (ORDER BY hours_worked DESC)
+-- Data: Use emp_projects table joined with projects
+SELECT p.project_name, ep.hours_worked, 
+SUM(ep.hours_worked) OVER (ORDER BY ep.hours_worked DESC) AS running_total_hours
+FROM projects p
+JOIN emp_projects ep ON p.project_id = ep.project_id;

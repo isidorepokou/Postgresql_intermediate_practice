@@ -1,0 +1,48 @@
+-- Q6.SOLUTION  
+-- Table: employees(emp_id, name, department, hire_date, salary)  
+-- find employees hired between January 1, 2020 and December 31, 2022 whose salary is greater than 4000.
+SELECT name
+FROM employees
+WHERE salary> 4000 
+    AND hire_date < '2022-12-31'::DATE 
+    AND hire_date> '2020-01-01'::DATE;
+
+
+
+-- Q7.SOLUTION  
+-- Table: orders(order_id, customer_id, order_date, status)  
+-- select all orders that are either Pending or Shipped, but exclude those placed before June 1, 2025.
+SELECT order_id
+FROM orders
+WHERE (status = 'Pending' OR status = 'Shipped') 
+    AND order_date > '2025-06-01'::DATE;
+
+-- Q8.SOLUTION  
+-- Table: students(student_id, name, age, grade, city)  
+-- return students from Bouaké who are older than 18 and whose grade is either A or B.
+SELECT name
+FROM students
+WHERE city = 'Bouaké' 
+    AND age >18 
+    AND (grade ='A' OR grade = 'B');
+
+-- Q9.SOLUTION  
+-- Table: products(product_id, product_name, category, price)  
+-- find products in the Electronics category with a price not between 200 and 1000.
+SELECT product_name
+FROM products
+WHERE category = 'Electronics' 
+    AND price <  200 
+    AND price > 1000;
+
+-- Q10.SOLUTION  
+-- Table: customers(cust_id, cust_name, email, signup_date)  
+-- select customers whose email contains 'yahoo.com' and who signed up on or after January 1, 2026.cust_name
+SELECT cust_name
+FROM customers
+WHERE email LIKE '%yahoo.com'
+    AND signup_date >= '2026-01-01';
+
+
+SELECT * FROM employees;
+SELECT * FROM orders;

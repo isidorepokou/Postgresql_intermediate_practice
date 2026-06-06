@@ -1,0 +1,105 @@
+-- ❇️Exercise 6 (Self-Join - Employee Hierarchy)
+-- Show each employee with their manager's name. Include employees who have no manager (show NULL).
+--Columns: employee_name, manager_name 
+SELECT 
+e.name AS employee_name,
+ m.name AS manager_name
+FROM employees e
+LEFT JOIN employees m ON m.emp_id = e.manager_id;
+
+-- ❇️Exercise 7 (Self-Join - Find Coworkers)
+-- Find all pairs of employees who work in the SAME department AND have the SAME manager.
+-- Columns: employee1, employee2, dept_name, manager_id
+SELECT
+e.name AS employee1,
+e1.name AS employee2,
+d.dept_name AS dept_name,
+e.manager_id
+FROM employees e
+JOIN employees e1 ON e.dept_id = e1.dept_id
+JOIN departments d ON e.dept_id = d.dept_id
+WHERE e.emp_id <e1.emp_id AND e.manager_id =e1.manager_id;
+
+
+-- ❇️Exercise 8 (UNION / UNION ALL)
+-- Create a combined list of:
+-- All department names
+-- All project names
+-- Label each row as 'Department' or 'Project' in a column called type. Remove duplicates.
+
+SELECT dept_name AS name, 'department' AS TYPE
+FROM departments
+UNION
+SELECT project_name AS name, 'project' AS TYPE
+FROM projects;
+
+-- Columns: name, type
+
+-- ❇️Exercise 9 (Correlated Subquery with Comparison)
+-- Find all employees who earn MORE than the average salary of employees in THEIR department, BUT LESS than the company-wide average salary.
+SELECT e.name, d.dept_name, salary,
+ROUND((SELECT AVG(e1.salary) FROM employees e1
+    WHERE e1.dept_id = e.dept_id),1)  AS dept_avg_salary,
+ROUND((SELECT AVG(salary) FROM employees),1) AS company_avg_salary
+FROM employees e
+JOIN departments d ON e.dept_id = d.dept_id
+WHERE e.salary > (
+    SELECT AVG(e1.salary)
+    FROM employees e1
+    WHERE e1.dept_id = e.dept_id
+) 
+AND e.salary < (
+    SELECT AVG(salary) FROM employees
+);
+
+-- Columns: name, dept_name, salary, dept_avg_salary, company_avg_salary
+
+-- Hint: You'll need two subqueries — one correlated, one scalar
+
+-- ❇️Exercise 10 (Multiple Subqueries in WHERE)
+-- Find projects that meet BOTH conditions:
+
+-- Total hours worked > 100 hours
+
+-- The project's department has at least 2 employees
+SELECT  p.project_name, d.dept_name , 
+(
+    SELECT SUM(hours_worked) 
+    FROM emp_projects 
+    WHERE project_id=p.project_id
+) AS total_hours, 
+(
+    SELECT COUNT(emp_id) 
+    FROM employees 
+    WHERE dept_id =d.dept_id 
+    ) AS dept_employee_count
+FROM projects p
+JOIN departments d ON p.dept_id =d.dept_id
+WHERE (
+    SELECT SUM(hours_worked) 
+    FROM emp_projects 
+    WHERE project_id=p.project_id
+    )>100 
+AND (
+    SELECT COUNT(*) 
+    FROM employees 
+    WHERE dept_id =p.dept_id 
+    )>=2;
+
+SELECT p.project_name, d.dept_name,
+    SUM(ep.hours_worked) AS total_hours,
+    COUNT(DISTINCT(e.emp_id)) dept_employee_count
+FROM projects p
+JOIN departments d ON p.dept_id = d.dept_id
+LEFT JOIN emp_projects ep ON ep.project_id = p.project_id
+LEFT JOIN employees e ON d.dept_id = e.dept_id
+GROUP BY p.project_id, p.project_name, d.dept_name
+HAVING SUM(ep.hours_worked) > 100
+AND COUNT(DISTINCT(e.emp_id)) >=2 ;
+
+
+
+
+-- Columns: project_name, dept_name, total_hours, dept_employee_count
+
+-- Hint: Use subqueries in the WHERE clause or with HAVING

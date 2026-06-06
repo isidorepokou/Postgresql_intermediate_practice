@@ -1,0 +1,5 @@
+BEGIN;
+
+UPDATE customers
+SET balance = balance -500
+WHERE cust_id = 105;

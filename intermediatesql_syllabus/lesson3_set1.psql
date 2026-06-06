@@ -1,0 +1,50 @@
+-- Exercise 1 (INNER JOIN)
+-- List all employees along with their department names. Only include employees who belong to a department.
+SELECT e.name, d.dept_name
+FROM employees e
+JOIN departments d ON e.dept_id = d.dept_id;
+
+-- Exercise 2 (LEFT JOIN with NULL check)
+-- Find all departments that have NO employees assigned. Show department name.
+
+SELECT  d.dept_name, e.name
+FROM departments d 
+LEFT JOIN employees e ON d.dept_id = e.dept_id
+WHERE e.dept_id IS NULL;
+
+
+-- Exercise 3 (Subquery with IN)
+-- Find all employees who work in the same department as 'Henry Brown'. Show employee names (excluding Henry himself).
+
+SELECT e.name
+FROM employees e
+WHERE e.dept_id IN (
+    SELECT e1.dept_id
+    FROM employees e1
+    WHERE e1.name ='Henry Brown'
+)
+AND e.name != 'Henry Brown' ;
+
+-- Exercise 4 (Aggregation with GROUP BY)
+-- For each department, show:
+-- Department name
+-- Number of employees
+-- Average salary (rounded to 2 decimals)
+-- Total salary budget
+SELECT d.dept_id, d.dept_name, COUNT(e.emp_id) AS emp_nb, ROUND(AVG(e.salary), 2) AS average_salary, SUM(e.salary) AS total_salary
+FROM employees e
+JOIN departments d ON e.dept_id = d.dept_id
+GROUP BY d.dept_id, d.dept_name;
+
+
+-- Exercise 5 (Subquery with EXISTS)
+-- Find all projects that have at least one employee assigned to them. Show project name and department name.
+
+SELECT p.project_name, d.dept_name
+FROM projects p
+JOIN departments d ON p.dept_id = d.dept_id
+WHERE  EXISTS(
+    SELECT 1
+    FROM emp_projects ep
+    WHERE p.project_id = ep.project_id
+);

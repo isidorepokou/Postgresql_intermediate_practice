@@ -1,0 +1,71 @@
+-- 🔥 Exercise 16 (Multiple Joins + Aggregation)
+-- Find all employees who have worked on more than 2 projects. Show:
+-- Employee name
+-- Department name
+-- Number of projects worked on
+-- Total hours worked across all projects
+-- Order by total hours descending.
+SELECT e.name, d.dept_name, COUNT(ep.project_id) AS num_of_project, SUM(ep.hours_worked) AS total_hours
+FROM employees e
+JOIN departments d ON e.dept_id = d.dept_id
+JOIN emp_projects ep ON e.emp_id =ep.emp_id
+GROUP BY e.emp_id, e.name, d.dept_id,d.dept_name
+HAVING COUNT(ep.project_id) >2;
+
+-- 🔥 Exercise 17 (Subquery with ANY/ALL)
+-- Find employees whose salary is ABOVE AVERAGE for their department, but BELOW ANY employee in the 'Engineering' department.
+-- Hint: Use > ALL, > ANY, or > SOME
+SELECT e.name 
+FROM employees e
+WHERE e.salary > (
+    SELECT AVG(salary) FROM employees
+    WHERE dept_id =e.dept_id
+) AND e.salary < ANY (
+    SELECT salary FROM employees WHERE dept_id =1
+);
+
+-- 🔥 Exercise 18 (Window Function - NTILE)
+-- Divide all employees into 4 salary quartiles (groups of equal size). Show:
+-- Name
+-- Salary
+-- Department name
+-- Quartile number (1 = highest paid, 4 = lowest paid)
+-- Hint: Use NTILE(4) OVER (ORDER BY salary DESC)
+SELECT e.name, e.salary, d.dept_name,
+NTILE(4) OVER (ORDER BY e.salary DESC) AS quartile_num
+FROM employees e
+JOIN departments d ON e.dept_id = d.dept_id;
+
+-- 🔥 Exercise 19 (Correlated Subquery with EXISTS)
+-- Find departments that have at least one employee who earned more than the department's average salary, but NO employee who earned less than 50,000.
+-- Show department name and the number of employees in that department.
+SELECT d.dept_name, COUNT(e.emp_id) AS employee_num
+FROM departments d 
+JOIN employees e ON d.dept_id =e.dept_id
+GROUP BY d.dept_id, d.dept_name
+HAVING MIN(e.salary) > 50000 
+AND MAX(e.salary)> (
+    SELECT AVG(salary) FROM employees WHERE dept_id =d.dept_id
+);
+
+-- 🔥 Exercise 20 (Conditional Aggregation with CASE)
+-- Create a summary report showing for each department:
+-- Department name
+-- Total employees
+-- Number of high earners (salary > 75,000)
+-- Number of mid earners (salary BETWEEN 50,000 AND 75,000)
+-- Number of low earners (salary < 50,000)
+-- Percentage of high earners (as decimal)
+-- Exclude departments with no employees
+
+SELECT d.dept_name,
+COUNT( e.emp_id ) AS total_employees,
+SUM(CASE WHEN e.salary > 75000 then 1 ELSE 0 END) AS high_earners,
+SUM(CASE WHEN e.salary BETWEEN 50000 AND 75000 THEN 1 ELSE 0 END) AS mid_earners,
+SUM(CASE WHEN e.salary <50000 THEN 1 ELSE 0 END) AS low_earners,
+ROUND((SUM(CASE WHEN e.salary > 75000 then 1 ELSE 0 END) *100.0 / COUNT( e.emp_id )),2) AS high_erners_percentage
+FROM departments d
+JOIN employees e ON d.dept_id =e.dept_id
+GROUP BY d.dept_id, d.dept_name
+HAVING COUNT( e.emp_id ) > 0;
+

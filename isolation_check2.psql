@@ -1,0 +1,3 @@
+SELECT *
+FROM customers
+WHERE cust_id = 105;

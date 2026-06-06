@@ -1,0 +1,55 @@
+-- Q16.solution  
+-- Table: employees(emp_id, name, department, hire_date, salary)  
+-- find employees whose salary is greater than the average salary of all employees.
+SELECT e1.name, e1.salary
+FROM employees e1
+WHERE salary > (
+    SELECT AVG(e2.salary)
+    FROM employees e2
+);
+
+-- Q17.solution  
+-- Table: orders(order_id, customer_id, order_date, status, amount)  
+-- select orders where the customer_id exists in the customers table and the order amount is greater than 500.
+SELECT o.order_id
+FROM orders o
+WHERE amount > 500 AND o.customer_id IN (
+    SELECT cust_id FROM customers
+);
+
+
+-- Q18.solution  
+-- Table: students(student_id, name, age, grade, city)  
+-- return students who are older than the youngest student in Bouaké.
+SELECT name
+FROM students
+WHERE age > (
+    SELECT MIN(age) FROM students
+    WHERE city = 'Bouaké'
+);
+
+-- Q19.solution  
+-- Table: products(product_id, product_name, category, price)  
+-- select products whose price is greater than the average price of Electronics.
+SELECT product_name
+FROM products
+WHERE price > (
+    SELECT AVG(price)
+    FROM products
+    WHERE category ='Electronics'
+    );
+
+-- Q20.solution  
+-- Table: customers(cust_id, cust_name, email, signup_date)  
+-- find customers who signed up after 2026‑01‑01 and whose email domain is not gmail.com.
+SELECT cust_name
+FROM customers
+WHERE signup_date > '2026-01-01' 
+    AND email NOT LIKE '%gmail.com';
+
+
+
+SELECT * FROM orders;
+SELECT * FROM customers;
+SELECT * FROM students;
+SELECT * FROM products;

@@ -1,0 +1,39 @@
+-- Q11. SOLUTION  
+-- Table: employees(emp_id, name, department, hire_date, salary)  
+-- select employees who work in either IT, Finance, or Sales, and whose salary is less than 5000.
+SELECT name
+FROM employees
+WHERE department IN ('IT', 'Finance', 'Sales')
+    AND salary < 5000;
+
+-- Q12. SOLUTION  
+-- Table: orders(order_id, customer_id, order_date, status, amount)  
+-- find orders with status Completed where the amount is NOT in (300, 600, 900).
+SELECT order_id
+FROM orders
+WHERE amount NOT IN (300, 600, 900)
+    AND status ='Completed' ;
+
+-- Q13. SOLUTION  
+-- Table: students(student_id, name, age, grade, city)  
+-- return students who are not from Bouaké and whose grade is either C or D.
+SELECT name
+FROM students
+WHERE city<>'Bouaké'
+    AND grade IN ('C', 'D');
+
+-- Q14. SOLUTION  
+-- Table: products(product_id, product_name, category, price)  
+-- select products whose category is not Electronics and whose price is greater than 200.
+SELECT product_name
+FROM products
+WHERE category <> 'Electronics' 
+    AND price > 200;
+
+-- Q15. SOLUTION  
+-- Table: customers(cust_id, cust_name, email, signup_date)  
+-- find customers who signed up before 2026-03-01 and whose email domain is either gmail.com or yahoo.com.
+SELECT cust_name
+FROM customers
+WHERE signup_date < '2026-03-01' 
+    AND (email LIKE '%gmail.com' OR email LIKE '%yahoo.com');

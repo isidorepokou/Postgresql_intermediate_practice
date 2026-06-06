@@ -1,0 +1,124 @@
+-- 🔹 Transactions
+-- Safe Purchase  
+-- Write a transaction that deducts 300 from cust_id = 2 and inserts a new order for that customer. Commit if both succeed.
+
+BEGIN; 
+
+UPDATE customers
+set balance = balance -300
+WHERE cust_id =102;
+
+INSERT INTO orders(customer_id, order_date, amount, status) 
+VALUES (102,'2026-06-04', 300, 'Completed');
+
+COMMIT;
+
+ROLLBACK;
+
+-- Rollback Scenario  
+-- Try deducting 500 from a non‑existent customer. Use ROLLBACK to undo the transaction. Verify that balances remain unchanged.
+
+BEGIN;
+
+UPDATE customers
+SET balance = balance - 500
+WHERE cust_id = 20;
+
+INSERT INTO orders(customer_id, order_date, amount, status)
+VALUES (20, '2026-06-04', 500, 'Completetd');
+
+COMMIT;
+ROLLBACK;
+
+-- Isolation Check  
+-- Open two sessions. In one, BEGIN and update a balance but don’t commit. In the other, query the same customer. Observe how isolation levels affect visibility.
+--SESSION 1-------isolate1.pqsl
+BEGIN;
+
+UPDATE customers
+SET balance = balance - 300
+WHERE cust_id = 105;
+
+---SESSION 2 ------isolate2.pqsl
+SELECT *
+FROM customers
+WHERE cust_id = 105;
+
+-- 🔹 Indexes
+-- Email Lookup Speed  
+-- Create an index on customers(email). Run EXPLAIN ANALYZE for a query filtering by LIKE '%yahoo.com%'. Compare before/after performance.
+CREATE INDEX idx_customers_email ON customers(email);
+
+EXPLAIN ANALYSE
+SELECT *
+FROM customers
+WHERE email LIKE '%yahoo.com%';
+
+-- Order Date Reporting  
+-- Add an index on orders(order_date). Query orders after 2026-01-01. Check if PostgreSQL uses the index.
+CREATE INDEX idx_orders_order_date ON orders(order_date);
+SELECT *
+FROM orders
+WHERE order_date > '2026-01-01'::DATE;
+
+-- Composite Index  
+-- Create a composite index on (customer_id, order_date). Test with queries filtering by both fields.
+CREATE INDEX idx_orders_composite ON orders(customer_id, order_date);
+SELECT *
+FROM orders
+WHERE order_date < '2026-01-01'::DATE AND customer_id < 105;
+
+
+-- 🔹 Views
+-- High‑Value Orders View  
+-- Create a view that selects orders with amount > 1000. Query it to list all such orders.
+CREATE VIEW high_value_orders AS
+SELECT order_id, customer_id, amount
+FROM orders
+WHERE amount > 700;
+
+DROP VIEW high_value_orders;
+
+SELECT * FROM high_value_orders;
+
+-- Customer Balances View  
+-- Build a view showing cust_name, email, and balance. Use it to quickly check which customers have less than 500 balance.
+CREATE VIEW low_balance_customers AS
+SELECT cust_name, email, balance
+FROM customers
+WHERE balance <500;
+DROP VIEW low_balance_customers;
+
+SELECT * FROM low_balance_customers;
+
+-- 🔹 Materialized Views
+-- Monthly Sales Report  
+-- Create a materialized view aggregating total sales per month. Refresh it after inserting new orders.
+CREATE MATERIALIZED VIEW monthly_sales AS 
+SELECT date_trunc('month', order_date) as month,
+SUM(amount) as total_sales
+FROM orders
+GROUP BY month;
+
+REFRESH MATERIALIZED VIEW monthly_sales;
+
+CREATE INDEX idx_monthly_sales_month ON montly_sales(month);
+
+-- Top Customers Report  
+-- Create a materialized view that shows each customer’s total spending. Add an index on total_spent. Query the top 3 customers by spending.
+
+CREATE MATERIALIZED VIEW customer_spending AS
+SELECT customer_id, SUM(amount) AS total_spending
+FROM orders
+GROUP BY customer_id;
+REFRESH MATERIALIZED VIEW customer_spending;
+
+CREATE INDEX idx_customer_spending ON customer_spending(total_spending);
+
+SELECT * FROM customer_spending;
+
+
+DROP MATERIALIZED VIEW customer_spending;
+DROP MATERIALIZED VIEW monthly_sales;
+SELECT * FROM customers;
+SELECT * FROM orders;

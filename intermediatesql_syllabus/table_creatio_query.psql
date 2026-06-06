@@ -1,0 +1,110 @@
+
+
+SELECT * FROM employees;
+
+SELECT * FROM departments;
+
+SELECT * FROM projects;
+
+SELECT * FROM emp_projects;
+
+
+-- Add some new employees with NULL departments
+INSERT INTO employees VALUES (111, 'Kevin Zhang', NULL, 67000, '2023-01-15', NULL);
+INSERT INTO employees VALUES (112, 'Lisa Park', NULL, 72000, '2023-03-20', NULL);
+
+-- Add a new department with no employees
+INSERT INTO departments VALUES (7, 'Legal');
+
+-- Add some duplicate project assignments (for testing)
+INSERT INTO emp_projects VALUES (101, 201, 15.0);  -- Alice extra hours on Cloud Migration
+INSERT INTO emp_projects VALUES (108, 201, 10.0);  -- Henry extra hours on Cloud Migration
+
+-- Add manager_id column for this exercise only
+ALTER TABLE employees ADD manager_id INT NULL;
+
+-- Update with manager relationships
+UPDATE employees SET manager_id = 108 WHERE emp_id IN (101, 102);  -- Henry manages Alice & Bob
+UPDATE employees SET manager_id = 103 WHERE emp_id = 104;  -- Carol manages David
+UPDATE employees SET manager_id = 105 WHERE emp_id = 106;  -- Eva manages Frank
+UPDATE employees SET manager_id = 107 WHERE emp_id = NULL; -- Grace manages no one
+UPDATE employees SET manager_id = 110 WHERE emp_id = NULL; -- Jack manages no one
+-- Henry (108) has no manager, Iris (109) has no manager
+
+
+INSERT INTO departments(dept_id, dept_name) 
+VALUES(6, 'IT');
+
+
+CREATE TABLE employees (
+    emp_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    dept_id INT,
+    salary DECIMAL(10,2),
+    hire_date DATE
+);
+
+CREATE TABLE departments (
+    dept_id INT PRIMARY KEY,
+    dept_name VARCHAR(50)
+);
+
+CREATE TABLE projects (
+    project_id INT PRIMARY KEY,
+    project_name VARCHAR(50),
+    dept_id INT
+);
+
+CREATE TABLE emp_projects (
+    emp_id INT,
+    project_id INT,
+    hours_worked DECIMAL(5,2)
+);
+
+-- Departments
+INSERT INTO departments VALUES
+(1, 'Engineering'),
+(2, 'Sales'),
+(3, 'Marketing'),
+(4, 'HR'),
+(5, 'Finance');
+
+-- Employees (note: some have NULL manager_id for top-level)
+INSERT INTO employees VALUES
+(101, 'Alice Chen', 1, 85000, '2019-03-15'),
+(102, 'Bob Smith', 1, 72000, '2020-06-10'),
+(103, 'Carol Davis', 2, 68000, '2018-11-22'),
+(104, 'David Lee', 2, 71000, '2021-01-05'),
+(105, 'Eva Martinez', 3, 64000, '2020-09-17'),
+(106, 'Frank Wilson', 3, 62000, '2022-02-28'),
+(107, 'Grace Kim', 4, 59000, '2019-07-30'),
+(108, 'Henry Brown', 1, 95000, '2017-04-12'),
+(109, 'Iris Patel', NULL, 54000, '2021-11-01'),  -- No department assigned
+(110, 'Jack White', 5, 78000, '2020-08-19');
+
+-- Projects
+INSERT INTO projects VALUES
+(201, 'Cloud Migration', 1),
+(202, 'Mobile App', 1),
+(203, 'Q4 Sales Campaign', 2),
+(204, 'Brand Refresh', 3),
+(205, 'HR Portal', 4),
+(206, 'Budget Planning', 5),
+(207, 'AI Research', 1);
+
+-- Employee-Project assignments (hours worked)
+INSERT INTO emp_projects VALUES
+(101, 201, 120.5),
+(101, 202, 85.0),
+(102, 201, 95.0),
+(103, 203, 110.0),
+(104, 203, 75.5),
+(105, 204, 65.0),
+(106, 204, 70.0),
+(107, 205, 90.0),
+(108, 201, 130.0),
+(108, 202, 45.0),
+(108, 207, 100.0),
+(110, 206, 88.5),
+(101, 207, 60.0);
+-- Note: Employee 109 (Iris) has no project assignments
